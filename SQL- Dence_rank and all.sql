@@ -1,0 +1,379 @@
+
+-- use sakila
+
+-- with top_film as(
+-- select 
+-- store.store_id as stores,
+-- film.title as films,
+-- count(rental.rental_id) as rent_counts
+-- from rental
+-- join inventory
+-- on rental.inventory_id = inventory.inventory_id
+-- join film
+-- on inventory.film_id = film.film_id
+-- join store
+-- on inventory.store_id = store.store_id
+-- group by stores, films
+-- ),
+-- ranked_film as(
+-- select
+-- stores,
+-- films,
+-- rent_counts,
+-- rank() over(partition by stores
+-- order by rent_counts desc) as rankiee
+-- from top_film
+-- )
+-- select * from ranked_film 
+-- where rankiee <= 2
+-- order by stores, rankiee
+
+-- with top_customers as (
+-- select 
+-- country.country as country_name,
+-- concat(first_name,' ', last_name) as customer_name,
+-- sum(payment.amount) as total_rentals
+-- from payment
+-- join customer
+-- on payment.customer_id = customer.customer_id
+-- join address 
+-- on customer.address_id = address.address_id
+-- join city
+-- on address.city_id = city.city_id
+-- join country
+-- on city.country_id = country.country_id
+-- group by country_name, customer_name
+-- ),
+-- ranked_customers as (
+-- select
+-- country_name,
+-- customer_name,
+-- total_rentals,
+-- rank() over(partition by country_name
+-- order by total_rentals desc) as rankiee
+-- from top_customers
+-- )
+-- select * from ranked_customers
+-- where rankiee <= 3 
+-- order by country_name, rankiee
+
+-- with top_customers as (
+-- select
+-- city.city as city_name,
+-- concat(first_name,' ', last_name) as customer_name,
+-- sum(payment.amount) as total_amount
+-- from payment 
+-- join customer
+-- on payment.customer_id = customer.customer_id
+-- join address
+-- on customer.address_id = address.address_id
+-- join city
+-- on address.city_id = city.city_id
+-- group by city_name, customer_name
+-- ),
+-- ranked_customers as (
+-- select 
+-- city_name,
+-- customer_name,
+-- total_amount,
+-- dense_rank() over(partition by city_name
+-- order by total_amount desc) as rankiee
+-- from top_customers
+-- )
+-- select * from ranked_customers
+-- where rankiee <= 5
+-- order by city_name
+
+-- (MOCK TASK BY CHATGBT)
+-- use april
+-- show tables
+
+-- create table customer_payments(
+-- customer_id int,
+-- customer_name varchar(50),
+-- city int,
+-- total_payment decimal(10,2)
+-- )
+-- select * from customer_payments
+-- alter table customer_payments modify column city varchar(30)
+
+-- insert into customer_payments(
+-- customer_id,
+-- customer_name,
+-- city,
+-- total_payment
+-- ) values
+-- (101, 'ravi', 'chennai', 9000),
+-- (102, 'priya', 'chennai', 8500),
+-- (103, 'kumar', 'chennai', 8500),
+-- (104, 'john', 'bangalore', 9200),
+-- (105, 'deepa', 'bangalore', 8700),
+-- (106, 'kiran', 'bangalore', 8700),
+-- (107, 'ramesh', 'hyderabad', 9500),
+-- (108, 'sneha', 'hyderabad', 9300)
+-- insert into customer_payments(
+-- customer_id,
+-- customer_name,
+-- city,
+-- total_payment
+-- )values
+-- (109, 'sita', 'hyderabad', 9200)
+
+-- select * from customer_payments
+
+-- select 
+-- city,
+-- customer_name,
+-- total_payment,
+-- dense_rank() over(partition by city
+-- order by total_payment desc) as rankiee
+-- from customer_payments
+-- order by rankiee <= 2
+
+-- with ranked as (
+-- select 
+-- city,
+-- customer_name,
+-- total_payment,
+-- dense_rank() over(partition by city
+-- order by total_payment desc) as rankiee
+-- from customer_payments
+-- )
+-- select * from ranked
+-- where city in (
+-- select city 
+-- from ranked 
+-- where rankiee = 1 and total_payment > 9000
+-- )
+
+-- select * from customer_payments
+
+-- with ranked as (
+-- select 
+-- customer_id,
+-- customer_name,
+-- city,
+-- total_payment,
+-- dense_rank() over(partition by city
+-- order by total_payment desc) as rankiee
+-- from customer_payments
+-- )
+-- select * from ranked 
+-- where rankiee = 1 and total_payment >= 9000
+
+-- with ranked as (
+-- select
+-- customer_id,
+-- customer_name,
+-- city,
+-- total_payment,
+-- dense_rank() over(partition by city
+-- order by total_payment desc) as rankiee
+-- from customer_payments
+-- )
+-- select * from 
+-- ranked 
+-- where rankiee = 1 and total_payment between 7000 and 9500
+
+-- select * from customer_payments
+
+-- with top_customers as (
+-- select 
+-- customer_name,
+-- city,
+-- total_payment,
+-- dense_rank() over(partition by city
+-- order by total_payment desc) as rankiee
+-- from customer_payments 
+-- )
+-- select * from top_customers
+-- where rankiee = 2
+
+-- select max(total_payment) from customer_payments where city = 'bangalore'
+
+-- select * from customer_payments
+
+-- with top_customers as (
+-- select 
+-- customer_name,
+-- city,
+-- total_payment,
+-- dense_rank() over(partition by city
+-- order by total_payment desc) as rankiee
+-- from customer_payments
+-- ),
+-- top_city as (
+-- select
+-- city,
+-- max(total_payment) as rank_one
+-- from top_customers
+-- where rankiee = 1
+-- group by city
+-- ),
+-- city_top as(
+-- select
+-- city,
+-- rank_one,
+-- dense_rank() over(order by rank_one) as Second_rankiee
+-- from top_city
+-- )
+-- select * from 
+-- city_top
+-- where second_rankiee = 2
+
+-- with top_customers as (
+-- select
+-- customer_name,
+-- city,
+-- total_payment,
+-- dense_rank() over(partition by city
+-- order by total_payment desc) as rankiee
+-- from customer_payments
+-- ),
+-- cities as (
+-- select 
+-- city,
+-- max(total_payment) as top_payment
+-- from top_customers
+-- where rankiee = 1
+-- group by city
+-- ),
+-- top_city as (
+-- select 
+-- city,
+-- top_payment,
+-- dense_rank() over(order by top_payment desc) as two_city
+-- from cities
+-- )
+-- select city,top_payment from top_city 
+-- where two_city = 2
+
+-- with top_customers as(
+-- select
+-- customer_name,
+-- city,
+-- total_payment,
+-- dense_rank() over(partition by city
+-- order by total_payment desc) as rankiee
+-- from customer_payments
+-- ),
+-- top_city as (
+-- select
+-- city,
+-- max(total_payment) as top_one
+-- from top_customers
+-- where rankiee = 1
+-- group by city 
+-- ),
+-- city_rank as (
+-- select
+-- city,
+-- top_one,
+-- dense_rank() over(order by top_one desc) as ranked_city
+-- from top_city
+-- )
+-- select * from city_rank
+-- where ranked_city = 3
+
+-- create table payments_list(
+-- customer_id int,
+-- customer_name varchar(30),
+-- city varchar(30),
+-- total_payment decimal(10.2)
+-- )
+
+-- insert into payments_list (
+-- customer_id,
+-- customer_name,
+-- city,
+-- total_payment
+-- ) 
+-- values
+-- (101, 'ravi', 'chennai', 9500),
+-- (102, 'priya', 'chennai', 8500),
+-- (103, 'kumar', 'chennai', 8500),
+-- (104, 'john', 'bangalore', 9500),
+-- (105, 'deepa', 'bangalore', 8700),
+-- (106, 'kiran', 'bangalore', 8700),
+-- (107, 'ramesh', 'hyderabad', 9400),
+-- (108, 'sneha', 'hyderabad', 9300),
+-- (109, 'sita', 'hyderabad', 9200)
+
+-- select * from payments_list
+
+-- use sakila
+
+-- select count(distinct country) from country
+-- select * from country where country like '%c'
+
+-- with customers_total as(
+-- select 
+-- concat(first_name, ' ' , last_name) as customer_name,
+-- country.country as country_name,
+-- sum(payment.amount) as total_amount
+-- from customer 
+-- join address 
+-- on customer.address_id  = address.address_id
+-- join city 
+-- on address.city_id = city.city_id
+-- join country
+-- on city.country_id = country.country_id 
+-- join payment 
+-- on customer.customer_id = payment.customer_id
+-- group by customer_name, country_name
+-- ),
+-- ranked_customers as(
+-- select 
+-- customer_name, 
+-- country_name,
+-- total_amount,
+-- dense_rank() over(partition by country_name
+-- order by total_amount desc) as rank_wise
+-- from customers_total
+-- )
+-- select * from 
+-- ranked_customers
+-- where 
+-- rank_wise <= 2
+
+-- with top_films as (
+-- select 
+-- category.name as category_name,
+-- film.title as film_name,
+-- film.rental_rate as top_rated
+-- from film 
+-- join film_category 
+-- on film.film_id = film_category.film_id
+-- join category 
+-- on film_category.category_id = category.category_id
+-- ),
+-- rank_film as (
+-- select
+-- category_name, 
+-- film_name,
+-- top_rated,
+-- dense_rank() over(partition by category_name
+-- order by top_rated desc) as rankiee
+-- from top_films
+-- )
+-- select * from rank_film 
+-- where rankiee <= 3
+-- order by category_name, film_name, rankiee, top_rated 
+
+
+-- with top_films as (
+-- select 
+-- category.name as category_name,
+-- film.title as film_name,
+-- film.rental_rate as top_rated,
+-- dense_rank() over(partition by category.name
+-- order by film.rental_rate desc) as rankie
+-- from film 
+-- join film_category 
+-- on film.film_id = film_category.film_id
+-- join category 
+-- on film_category.category_id = category.category_id
+-- )
+-- select * from top_films 
+-- where rankie <= 3
+-- order by film_name, category_name, rankie, top_rated
